@@ -9,3 +9,4 @@ if get_option('cpld-software-update').allowed()
 endif
 
 subdir('spi-flash')
+subdir('i2c-vr')

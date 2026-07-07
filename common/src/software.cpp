@@ -36,6 +36,15 @@ Software::Software(sdbusplus::async::context& ctx, Device& parent,
     objectPath(sdbusplus::object_path(SoftwareVersion::namespace_path) / swid),
     ctx(ctx)
 {
+    // Link back to the EM configuration that drove this object's existence
+    std::vector<std::tuple<std::string, std::string, std::string>> assocs;
+    assocs.emplace_back("configured_by", "configures",
+                        parentDevice.config.objectPath.string());
+    associationDefinitions = std::make_unique<SoftwareAssociationDefinitions>(
+        ctx, Software::objectPath,
+        SoftwareAssociationDefinitions::properties_t{assocs},
+        SoftwareAssociationDefinitions::signal_action::emit_interface_added);
+
     debug("{SWID}: created dbus interfaces on path {OBJPATH}", "SWID", swid,
           "OBJPATH", objectPath);
 };
@@ -111,7 +120,10 @@ sdbusplus::async::task<> Software::createInventoryAssociations(bool isRunning)
 void Software::createInventoryAssociation(
     bool isRunning, const sdbusplus::object_path& objectPath)
 {
-    std::vector<std::tuple<std::string, std::string, std::string>> assocs;
+    auto assocs = associationDefinitions->associations();
+    std::erase_if(assocs, [](const auto& a) {
+        return std::get<0>(a) == "ran_on" || std::get<0>(a) == "activated_on";
+    });
 
     if (isRunning)
     {
@@ -130,19 +142,7 @@ void Software::createInventoryAssociation(
         assocs.push_back(assocActivating);
     }
 
-    if (associationDefinitions)
-    {
-        associationDefinitions->associations(assocs);
-    }
-    else
-    {
-        associationDefinitions =
-            std::make_unique<SoftwareAssociationDefinitions>(
-                ctx, Software::objectPath,
-                SoftwareAssociationDefinitions::properties_t{assocs},
-                SoftwareAssociationDefinitions::signal_action::
-                    emit_interface_added);
-    }
+    associationDefinitions->associations(assocs);
 }
 
 void Software::setVersion(const std::string& versionStr,

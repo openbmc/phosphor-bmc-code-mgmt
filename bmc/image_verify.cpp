@@ -9,6 +9,7 @@
 #include <fcntl.h>
 #include <openssl/err.h>
 #include <sys/stat.h>
+#include <unistd.h>
 
 #include <phosphor-logging/elog-errors.hpp>
 #include <phosphor-logging/elog.hpp>
@@ -16,6 +17,7 @@
 #include <xyz/openbmc_project/Common/error.hpp>
 
 #include <cerrno>
+#include <cstdlib>
 #include <fstream>
 #include <set>
 #include <system_error>
@@ -164,8 +166,12 @@ bool Signature::verifyFullImage()
         fs::path(imageDirPath) / "publickey.sig"};
 
     // Merge files
-    std::string tmpFullFile = "/tmp/image-full";
-    utils::mergeFiles(fullImages, tmpFullFile);
+    auto mergedFile = utils::mergeToTempFile(fullImages);
+    if (!mergedFile)
+    {
+        return false;
+    }
+    const std::string& tmpFullFile = *mergedFile;
 
     // Validate the full image files
     fs::path pkeyFullFile(tmpFullFile);

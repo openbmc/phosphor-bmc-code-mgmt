@@ -1,4 +1,5 @@
 subdir('exampledevice')
+subdir('dbus_helper')
 subdir('device')
 subdir('events')
 subdir('notify')

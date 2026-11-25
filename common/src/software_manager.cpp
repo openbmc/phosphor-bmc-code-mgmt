@@ -1,5 +1,7 @@
 #include "software_manager.hpp"
 
+#include "dbus_helper.hpp"
+
 #include <org/freedesktop/DBus/ObjectManager/common.hpp>
 #include <phosphor-logging/lg2.hpp>
 #include <sdbusplus/asio/object_server.hpp>
@@ -46,56 +48,49 @@ static sdbusplus::async::task<std::optional<SoftwareConfig>> getConfig(
     sdbusplus::async::context& ctx, const std::string& service,
     const std::string& objectPath, const std::string& interfacePrefix)
 {
-    auto client = sdbusplus::async::proxy()
-                      .service(service)
-                      .path(objectPath)
-                      .interface("org.freedesktop.DBus.Properties");
-
-    uint64_t vendorIANA = 0;
-    std::string compatible{};
-    std::string configType{};
-    std::string configName{};
-
     const std::string interfaceName = interfacePrefix + ".FirmwareInfo";
 
-    try
+    // Entity-Manager can be too busy to answer during its boot-time scans; a
+    // timeout here must not drop the device for the whole boot. The four
+    // reads share one deadline.
+    const auto deadline =
+        std::chrono::steady_clock::now() + dbusTransientRetryWindow;
+
+    auto vendorIANA = co_await dbusGetPropertyRetry<uint64_t>(
+        ctx, service, objectPath, interfaceName, "VendorIANA", deadline);
+    if (!vendorIANA.value)
     {
-        {
-            auto propVendorIANA = co_await client.call<std::variant<uint64_t>>(
-                ctx, "Get", interfaceName, "VendorIANA");
-
-            vendorIANA = std::get<uint64_t>(propVendorIANA);
-        }
-        {
-            auto propCompatible =
-                co_await client.call<std::variant<std::string>>(
-                    ctx, "Get", interfaceName, "CompatibleHardware");
-
-            compatible = std::get<std::string>(propCompatible);
-        }
-        {
-            auto propConfigType =
-                co_await client.call<std::variant<std::string>>(
-                    ctx, "Get", interfacePrefix, "Type");
-
-            configType = std::get<std::string>(propConfigType);
-        }
-        {
-            auto propConfigName =
-                co_await client.call<std::variant<std::string>>(
-                    ctx, "Get", interfacePrefix, "Name");
-
-            configName = std::get<std::string>(propConfigName);
-        }
-    }
-    catch (std::exception& e)
-    {
-        error("Failed to get config with {ERROR}", "ERROR", e);
+        error("Failed to get config with {ERROR}", "ERROR", vendorIANA.error);
         co_return std::nullopt;
     }
 
-    co_return SoftwareConfig(objectPath, vendorIANA, compatible, configType,
-                             configName);
+    auto compatible = co_await dbusGetPropertyRetry<std::string>(
+        ctx, service, objectPath, interfaceName, "CompatibleHardware",
+        deadline);
+    if (!compatible.value)
+    {
+        error("Failed to get config with {ERROR}", "ERROR", compatible.error);
+        co_return std::nullopt;
+    }
+
+    auto configType = co_await dbusGetPropertyRetry<std::string>(
+        ctx, service, objectPath, interfacePrefix, "Type", deadline);
+    if (!configType.value)
+    {
+        error("Failed to get config with {ERROR}", "ERROR", configType.error);
+        co_return std::nullopt;
+    }
+
+    auto configName = co_await dbusGetPropertyRetry<std::string>(
+        ctx, service, objectPath, interfacePrefix, "Name", deadline);
+    if (!configName.value)
+    {
+        error("Failed to get config with {ERROR}", "ERROR", configName.error);
+        co_return std::nullopt;
+    }
+
+    co_return SoftwareConfig(objectPath, *vendorIANA.value, *compatible.value,
+                             *configType.value, *configName.value);
 }
 
 sdbusplus::async::task<> SoftwareManager::initDevices(

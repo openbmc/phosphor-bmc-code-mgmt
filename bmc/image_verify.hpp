@@ -102,7 +102,7 @@ struct CustomMap
 
     ~CustomMap()
     {
-        if (addr != MAP_FAILED)
+        if (addr != MAP_FAILED && addr != nullptr)
         {
             munmap(addr, length);
         }

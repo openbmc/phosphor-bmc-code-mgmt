@@ -319,6 +319,40 @@ TEST_F(SignatureTest, TestCorruptSignatureFile)
     EXPECT_FALSE(signature->verify());
 }
 
+/** @brief Test that an empty, correctly signed partition image verifies.
+ *
+ *  Static-layout builds create image-rwfs with mkfs.jffs2 on an empty
+ *  directory, which produces a zero-length file.
+ */
+TEST_F(SignatureTest, TestEmptySignedPartitionImage)
+{
+    std::string dir = extractPath.string() + "/";
+    std::string pkeyFile = dir + "private.pem";
+    command("truncate -s 0 " + dir + "image-rwfs");
+    command(opensslCmd + pkeyFile + " -out " + dir + "image-rwfs.sig " + dir +
+            "image-rwfs");
+#ifdef WANT_SIGNATURE_VERIFY
+    command("cat " + dir + "image-kernel.sig " + dir + "image-rofs.sig " +
+            dir + "image-rwfs.sig " + dir + "image-u-boot.sig " + dir +
+            "MANIFEST.sig " + dir + "publickey.sig > " + dir + "image-full");
+    command(opensslCmd + pkeyFile + " -out " + dir + "image-full.sig " + dir +
+            "image-full");
+#endif
+    ASSERT_EQ(fs::file_size(extractPath / "image-rwfs"), 0);
+    EXPECT_TRUE(signature->verify());
+}
+
+/** @brief Test that an empty partition image with a signature over other
+ *         data still fails verification.
+ */
+TEST_F(SignatureTest, TestEmptyPartitionImageWrongSignature)
+{
+    // Keep the existing image-rwfs.sig, which signs non-empty content.
+    command("truncate -s 0 " + extractPath.string() + "/image-rwfs");
+    ASSERT_EQ(fs::file_size(extractPath / "image-rwfs"), 0);
+    EXPECT_FALSE(signature->verify());
+}
+
 TEST_F(SignatureTest, TestInvalidBMCImageWithoutOptionalImages)
 {
     ASSERT_FALSE(fs::exists(extractPath / bmcFullImages));

@@ -589,6 +589,15 @@ inline EVP_PKEY_Ptr Signature::createPublicKey(const fs::path& publicKey)
 
 CustomMap Signature::mapFile(const fs::path& path, size_t size)
 {
+    // mmap() rejects a zero length with EINVAL, but an empty file is valid
+    // input: static-layout builds ship an empty image-rwfs with a valid
+    // signature over zero bytes. There is nothing to map, so return an
+    // empty mapping and let the caller verify zero bytes.
+    if (size == 0)
+    {
+        return CustomMap(nullptr, 0);
+    }
+
     CustomFd fd(open(path.c_str(), O_RDONLY));
     if (fd() < 0)
     {

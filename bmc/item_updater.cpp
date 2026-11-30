@@ -587,6 +587,7 @@ ItemUpdater::ActivationStatus ItemUpdater::validateSquashFSImage(
 
     // Record the images which are being updated
     // First check for the fullimage, then check for images with partitions
+    imageUpdateList.clear();
     imageUpdateList.push_back(bmcFullImages);
     valid = checkImage(filePath, imageUpdateList);
     if (!valid)

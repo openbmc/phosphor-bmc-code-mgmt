@@ -18,6 +18,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c83c025e_d064d0d2",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1002701
+      },
+      "writtenOn": "2026-12-01T18:21:32Z",
+      "side": 1,
+      "message": "Done. The deadline is now checked before each retry. A call already in flight is not cut short, and on Anacapa it can wait longer than 25 s: a Get to a stopped Entity-Manager returned NoReply only when Entity-Manager resumed (after 40 s and 160 s in the tests). The commit message now says so and gives the test results.",
+      "parentUuid": "a2d215e0_9fdded06",
+      "revId": "fb172ce403ab67332aba2dbe3d7e5dd00749a6ca",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "eb1cff5a_703624e3",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-11-27T08:15:45Z",
       "side": 1,
       "message": "Nit: isDbusAbsentError() also treats InvalidArgs as absent, which is not a \"does not exist\" error. Could the message or the code comment say why?",
+      "revId": "fb172ce403ab67332aba2dbe3d7e5dd00749a6ca",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f991bbaa_243da222",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 1002701
+      },
+      "writtenOn": "2026-12-01T18:21:32Z",
+      "side": 1,
+      "message": "Done. InvalidArgs is no longer treated as absent. sd-bus answers a Get for an unknown interface or property with UnknownProperty (bus-objects.c), so InvalidArgs is now a permanent error and fails at once.",
+      "parentUuid": "eb1cff5a_703624e3",
       "revId": "fb172ce403ab67332aba2dbe3d7e5dd00749a6ca",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
@@ -52,6 +88,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "fc45c023_68e588a7",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1002701
+      },
+      "writtenOn": "2026-12-01T18:21:32Z",
+      "side": 1,
+      "message": "Done. Patch set 3 was tested on an Anacapa BMC, including the give-up path (Entity-Manager stopped for 160 s: one error, device not created, restored by a daemon restart). The message says a permanent error such as AccessDenied was not tested on hardware; the error classification has a unit test (test/common/dbus_helper).",
+      "parentUuid": "abb9cceb_37ffb962",
+      "revId": "fb172ce403ab67332aba2dbe3d7e5dd00749a6ca",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a3a940e1_6fc89392",
@@ -65,6 +119,24 @@
       "writtenOn": "2026-11-27T07:52:45Z",
       "side": 1,
       "message": "isDbusAbsentError() is a deny list, so every other error counts as transient,\nincluding permanent ones such as AccessDenied, UnknownMethod or NotSupported.\nThose would be retried for the full 120 s before the error is reported.\n\nWould it be safer to allow-list the transient cases (NoReply, Timeout,\nServiceUnknown, NameHasNoOwner, LimitsExceeded) and fail fast on everything\nelse?",
+      "revId": "fb172ce403ab67332aba2dbe3d7e5dd00749a6ca",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "22e2a611_bba35bdb",
+        "filename": "common/include/dbus_helper.hpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 1002701
+      },
+      "writtenOn": "2026-12-01T18:21:32Z",
+      "side": 1,
+      "message": "Done. Transient errors are now an allow list (NoReply, Timeout, TimedOut, ServiceUnknown, NameHasNoOwner, LimitsExceeded). Any other error that is not absent fails at once.",
+      "parentUuid": "a3a940e1_6fc89392",
       "revId": "fb172ce403ab67332aba2dbe3d7e5dd00749a6ca",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
@@ -122,6 +194,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "15da8b65_0547ab87",
+        "filename": "common/src/software_manager.cpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 65,
+      "author": {
+        "id": 1002701
+      },
+      "writtenOn": "2026-12-01T18:21:32Z",
+      "side": 1,
+      "message": "Agreed, Entity-Manager being down is out of scope. getConfig() now uses one 120 s deadline for its four reads.",
+      "parentUuid": "199d6f57_a00b996d",
+      "revId": "fb172ce403ab67332aba2dbe3d7e5dd00749a6ca",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "0e40058f_ddbaa1ed",
@@ -135,6 +225,24 @@
       "writtenOn": "2026-11-27T07:52:45Z",
       "side": 1,
       "message": "Nit: the retry/classify/log logic is duplicated here and in\ndbusGetRequiredProperty() (dbus_helper.hpp lines 41-78), and 97707 adds a\nthird copy. Could getConfig() reuse dbusGetRequiredProperty() for its four\nreads, or could a shared retry helper hold the policy in one place?",
+      "revId": "fb172ce403ab67332aba2dbe3d7e5dd00749a6ca",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cc1ca7e5_202ffbb9",
+        "filename": "common/src/software_manager.cpp",
+        "patchSetId": 2
+      },
+      "lineNbr": 67,
+      "author": {
+        "id": 1002701
+      },
+      "writtenOn": "2026-12-01T18:21:32Z",
+      "side": 1,
+      "message": "Done. One helper, dbusGetPropertyRetry(), holds the policy. getConfig(), dbusGetRequiredProperty() and the mux reads in 97707 all use it.",
+      "parentUuid": "0e40058f_ddbaa1ed",
       "revId": "fb172ce403ab67332aba2dbe3d7e5dd00749a6ca",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }

@@ -6,6 +6,7 @@
 #include <phosphor-logging/lg2.hpp>
 #include <sdbusplus/async.hpp>
 
+#include <chrono>
 #include <exception>
 
 PHOSPHOR_LOG2_USING;
@@ -52,26 +53,49 @@ sdbusplus::async::task<bool> SPISoftwareManager::initDevice(
     std::vector<std::string> names;
     std::vector<bool> values;
 
+    // A read can fail because Entity-Manager is slow to answer while it
+    // scans; that must not look like the end of the MuxOutputs list, or the
+    // device runs without its mux for the whole boot. All the mux reads of
+    // this device share one deadline.
+    const auto deadline =
+        std::chrono::steady_clock::now() + dbusTransientRetryWindow;
+
     for (size_t i = 0; true; i++)
     {
         const std::string iface = configIfaceMux + std::to_string(i);
 
-        std::optional<std::string> name =
-            co_await dbusGetRequiredProperty<std::string>(ctx, service, path,
-                                                          iface, "Name");
+        auto name = co_await dbusGetPropertyRetry<std::string>(
+            ctx, service, path, iface, "Name", deadline);
 
-        std::optional<std::string> polarity =
-            co_await dbusGetRequiredProperty<std::string>(ctx, service, path,
-                                                          iface, "Polarity");
-
-        if (!name.has_value() || !polarity.has_value())
+        if (name.status == DbusReadStatus::absent)
         {
+            // No MuxOutputs<i> interface: the end of the list.
             break;
         }
 
-        names.push_back(name.value());
-        values.push_back((polarity == "High") ? 1 : 0);
+        if (!name.value)
+        {
+            error("Incomplete mux configuration {INTF} on {PATH}: {ERROR}",
+                  "INTF", iface, "PATH", path, "ERROR", name.error);
+            co_return false;
+        }
+
+        auto polarity = co_await dbusGetPropertyRetry<std::string>(
+            ctx, service, path, iface, "Polarity", deadline);
+
+        if (!polarity.value)
+        {
+            error("Incomplete mux configuration {INTF} on {PATH}: {ERROR}",
+                  "INTF", iface, "PATH", path, "ERROR", polarity.error);
+            co_return false;
+        }
+
+        names.push_back(*name.value);
+        values.push_back((*polarity.value == "High") ? 1 : 0);
     }
+
+    info("SPI flash {PATH}: {COUNT} mux output(s) configured", "PATH", path,
+         "COUNT", names.size());
 
     debug("SPI device: {INDEX1}:{INDEX2}", "INDEX1", spiControllerIndex.value(),
           "INDEX2", spiDeviceIndex.value());

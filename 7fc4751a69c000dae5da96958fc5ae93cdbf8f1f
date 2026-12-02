@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cffb603c_d7214710",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1002970
+      },
+      "writtenOn": "2026-12-02T10:26:19Z",
+      "side": 1,
+      "message": "LGTM. The fix resolves the stale imageUpdateList problem in validation. See the inline question about flashWrite() as a possible follow-up; it is not blocking this change.",
+      "revId": "7fc4751a69c000dae5da96958fc5ae93cdbf8f1f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "313b0c34_ce1e0431",
+        "filename": "bmc/item_updater.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 590,
+      "author": {
+        "id": 1002970
+      },
+      "writtenOn": "2026-12-02T10:26:19Z",
+      "side": 1,
+      "message": "The fix looks correct for the validation path.\n\nA related question, not blocking: imageUpdateList is also read in Activation::flashWrite() (static/flash.cpp), which copies each name in parent.imageUpdateList from the upload dir of the activated version and ignores the copy_file error code. Since validateSquashFSImage() rewrites the shared list on every upload (including ones that end up Invalid), and createActivation() does not remove other Ready versions, activating an earlier upload after a later one was validated could copy the wrong set of files without reporting an error.\n\nIs that a scenario we care about here? If so, it may be worth a follow-up to keep the list per version (e.g. in Activation) rather than in ItemUpdater.",
+      "revId": "7fc4751a69c000dae5da96958fc5ae93cdbf8f1f",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}

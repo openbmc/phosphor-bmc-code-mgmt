@@ -346,7 +346,14 @@ void ActivationBlocksTransition::enableRebootGuard()
     auto method = bus.new_method_call(SYSTEMD_BUSNAME, SYSTEMD_PATH,
                                       SYSTEMD_INTERFACE, "StartUnit");
     method.append("reboot-guard-enable.service", "replace");
-    bus.call_noreply(method);
+    try
+    {
+        bus.call_noreply(method);
+    }
+    catch (const sdbusplus::exception_t& e)
+    {
+        error("Failed to enable the BMC reboot guard: {ERROR}", "ERROR", e);
+    }
 }
 
 void ActivationBlocksTransition::disableRebootGuard()
@@ -356,7 +363,15 @@ void ActivationBlocksTransition::disableRebootGuard()
     auto method = bus.new_method_call(SYSTEMD_BUSNAME, SYSTEMD_PATH,
                                       SYSTEMD_INTERFACE, "StartUnit");
     method.append("reboot-guard-disable.service", "replace");
-    bus.call_noreply(method);
+    // This runs from the destructor, an exception here would terminate.
+    try
+    {
+        bus.call_noreply(method);
+    }
+    catch (const sdbusplus::exception_t& e)
+    {
+        error("Failed to disable the BMC reboot guard: {ERROR}", "ERROR", e);
+    }
 }
 
 bool Activation::checkApplyTimeImmediate()

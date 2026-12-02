@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "df0db443_eabf759e",
+        "filename": "bmc/software_utils.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1001758
+      },
+      "writtenOn": "2026-12-02T19:44:18Z",
+      "side": 1,
+      "message": "Whats 126 ? Is there some standard macro you can use for this ?",
+      "revId": "c5e029d7b700beeaac921f1d6359e9c99643f393",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}

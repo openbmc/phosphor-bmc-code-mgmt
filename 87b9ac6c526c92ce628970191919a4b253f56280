@@ -36,6 +36,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "71c71b3e_2ada7bbd",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 8
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1002589
+      },
+      "writtenOn": "2026-12-02T07:34:06Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f78e3b6f_e101c8a7",
+      "revId": "87b9ac6c526c92ce628970191919a4b253f56280",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "053f2726_5c791365",
@@ -67,6 +85,24 @@
       "side": 1,
       "message": "Thanks for pointing this out. The related changes are no longer WIP and are open for review: entity-manager [1] and [4], dbus-sensors [2], and phosphor-dbus-interfaces [3].",
       "parentUuid": "053f2726_5c791365",
+      "revId": "87b9ac6c526c92ce628970191919a4b253f56280",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f2d46571_d32ad1e1",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 8
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1002589
+      },
+      "writtenOn": "2026-12-02T07:34:06Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a435abd3_0b820b7b",
       "revId": "87b9ac6c526c92ce628970191919a4b253f56280",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
@@ -106,6 +142,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "37693006_44eab2a6",
+        "filename": "i2c-vr/mps/mpq82d00.cpp",
+        "patchSetId": 8
+      },
+      "lineNbr": 78,
+      "author": {
+        "id": 1002589
+      },
+      "writtenOn": "2026-12-02T07:34:06Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ee88294d_da9c5efe",
+      "revId": "87b9ac6c526c92ce628970191919a4b253f56280",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d1c8a85c_fe0efd6e",
@@ -137,6 +191,24 @@
       "side": 1,
       "message": "Done, changed to debug.",
       "parentUuid": "d1c8a85c_fe0efd6e",
+      "revId": "87b9ac6c526c92ce628970191919a4b253f56280",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a4881bb8_225702bd",
+        "filename": "i2c-vr/mps/mpq82d00.cpp",
+        "patchSetId": 8
+      },
+      "lineNbr": 226,
+      "author": {
+        "id": 1002589
+      },
+      "writtenOn": "2026-12-02T07:34:06Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "14ffb287_5817b54d",
       "revId": "87b9ac6c526c92ce628970191919a4b253f56280",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }

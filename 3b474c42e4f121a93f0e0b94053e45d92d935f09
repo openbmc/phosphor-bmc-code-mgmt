@@ -71,6 +71,24 @@
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d8658236_f0c655ed",
+        "filename": "i2c-vr/mps/mpq82d00.cpp",
+        "patchSetId": 6
+      },
+      "lineNbr": 47,
+      "author": {
+        "id": 1002589
+      },
+      "writtenOn": "2026-12-02T07:34:06Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6c9f793f_8a8275d3",
+      "revId": "3b474c42e4f121a93f0e0b94053e45d92d935f09",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "21834bda_4910e3b1",
@@ -102,6 +120,24 @@
       "side": 1,
       "message": "I\u0027ve added a check to ensure that regData.length \u003c\u003d regData.data.size() before computing begin() + regData.length. The check runs on all entries before any register is written, so an invalid image is rejected without partially programming the device.",
       "parentUuid": "21834bda_4910e3b1",
+      "revId": "3b474c42e4f121a93f0e0b94053e45d92d935f09",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0d03e881_1e865911",
+        "filename": "i2c-vr/mps/mpq82d00.cpp",
+        "patchSetId": 6
+      },
+      "lineNbr": 66,
+      "author": {
+        "id": 1002589
+      },
+      "writtenOn": "2026-12-02T07:34:06Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0ed90956_c90eee1c",
       "revId": "3b474c42e4f121a93f0e0b94053e45d92d935f09",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }

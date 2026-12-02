@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "06c6e32b_fa1a57b5",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1002549
+      },
+      "writtenOn": "2026-12-02T16:30:29Z",
+      "side": 1,
+      "message": "I am experiencing same issue. CI was skipped because your account isn\u0027t approved yet. You may need to submit an OpenBMC CLA: https://github.com/openbmc/docs/blob/master/CONTRIBUTING.md",
+      "revId": "3938357c17b67ac0d8d3163cec827e29268d1b0a",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    }
+  ]
+}

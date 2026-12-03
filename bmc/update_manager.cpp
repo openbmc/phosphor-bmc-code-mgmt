@@ -103,7 +103,15 @@ auto Manager::processImage(sdbusplus::message::unix_fd image,
     }
 
     // Get running machine name
-    std::string currMachine = Version::getBMCMachine(OS_RELEASE_FILE);
+    // getBMCMachine() throws if the machine name is missing. An exception
+    // escaping this coroutine would terminate the service.
+    std::string currMachine;
+    try
+    {
+        currMachine = Version::getBMCMachine(OS_RELEASE_FILE);
+    }
+    catch (const std::exception&)
+    {}
     if (currMachine.empty())
     {
         auto path = OS_RELEASE_FILE;

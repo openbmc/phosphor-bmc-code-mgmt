@@ -16,6 +16,24 @@
       "message": "Whats 126 ? Is there some standard macro you can use for this ?",
       "revId": "c5e029d7b700beeaac921f1d6359e9c99643f393",
       "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4d7e24a3_cec5fc71",
+        "filename": "bmc/software_utils.cpp",
+        "patchSetId": 1
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1002970
+      },
+      "writtenOn": "2026-12-03T18:05:00Z",
+      "side": 1,
+      "message": "Done. Replaced the magic number with EXIT_FAILURE from \u003ccstdlib\u003e. The parent only checks for a non-zero exit status, so behaviour is unchanged.",
+      "parentUuid": "df0db443_eabf759e",
+      "revId": "c5e029d7b700beeaac921f1d6359e9c99643f393",
+      "serverId": "adbd0a64-1f21-4d83-b585-671fe73cb6e4"
     }
   ]
 }

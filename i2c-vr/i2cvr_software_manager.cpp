@@ -10,6 +10,7 @@
 #include <sdbusplus/bus.hpp>
 #include <xyz/openbmc_project/ObjectMapper/client.hpp>
 
+#include <algorithm>
 #include <cstdint>
 #include <exception>
 
@@ -35,51 +36,39 @@ I2CVRSoftwareManager::I2CVRSoftwareManager(sdbusplus::async::context& ctx) :
 
 void I2CVRSoftwareManager::start()
 {
-    std::vector<std::string> configIntfs;
-    configIntfs.reserve(emConfigTypes.size());
-    for (auto& name : emConfigTypes)
-    {
-        configIntfs.push_back("xyz.openbmc_project.Configuration." + name);
-    }
-
-    ctx.spawn(initDevices(configIntfs));
+    ctx.spawn(initDevices());
     ctx.run();
 }
 
-sdbusplus::async::task<bool> I2CVRSoftwareManager::initDevice(
-    const std::string& service, const sdbusplus::object_path& path,
-    SoftwareConfig& config)
+bool I2CVRSoftwareManager::isSupported(const std::string& configType)
 {
-    std::string configIface =
-        "xyz.openbmc_project.Configuration." + config.configType;
+    return std::ranges::contains(emConfigTypes, configType);
+}
 
-    std::optional<uint64_t> busNum = co_await dbusGetRequiredProperty<uint64_t>(
-        ctx, service, path, configIface, "Bus");
-    std::optional<uint64_t> address =
-        co_await dbusGetRequiredProperty<uint64_t>(ctx, service, path,
-                                                   configIface, "Address");
-    std::optional<std::string> vrChipType =
-        co_await dbusGetRequiredProperty<std::string>(ctx, service, path,
-                                                      configIface, "Type");
+sdbusplus::async::task<bool> I2CVRSoftwareManager::initDevice(
+    [[maybe_unused]] const std::string& service,
+    [[maybe_unused]] const sdbusplus::object_path& path, SoftwareConfig& config)
+{
+    auto busNum = config.getProperty<uint64_t>("Bus");
+    auto address = config.getProperty<uint64_t>("Address");
 
-    if (!busNum.has_value() || !address.has_value() || !vrChipType.has_value())
+    if (!busNum.has_value() || !address.has_value())
     {
         error("missing config property");
         co_return false;
     }
 
+    std::string vrChipType = config.configType;
     VR::VRType vrType;
-    if (!VR::stringToEnum(vrChipType.value(), vrType))
+    if (!VR::stringToEnum(vrChipType, vrType))
     {
-        error("unknown voltage regulator type: {TYPE}", "TYPE",
-              vrChipType.value());
+        error("unknown voltage regulator type: {TYPE}", "TYPE", vrChipType);
         co_return false;
     }
 
     lg2::debug(
         "[config] Voltage regulator device type: {TYPE} on Bus: {BUS} at Address: {ADDR}",
-        "TYPE", vrChipType.value(), "BUS", busNum.value(), "ADDR",
-        address.value());
+        "TYPE", vrChipType, "BUS", busNum.value(), "ADDR", address.value());
 
     auto i2cDevice = std::make_unique<I2CDevice::I2CVRDevice>(
         ctx, vrType, static_cast<uint16_t>(busNum.value()),

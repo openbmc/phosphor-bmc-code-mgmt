@@ -13,12 +13,14 @@ namespace SoftwareInf = phosphor::software;
 
 void TPMSoftwareManager::start()
 {
-    std::vector<std::string> configIntfs = {
-        "xyz.openbmc_project.Configuration.TPM2Firmware",
-    };
-
-    ctx.spawn(initDevices(configIntfs));
+    ctx.spawn(initDevices());
     ctx.run();
+}
+
+bool TPMSoftwareManager::isSupported(const std::string& configType)
+{
+    TPMType tpmType;
+    return stringToTPMType(configType, tpmType);
 }
 
 sdbusplus::async::task<bool> TPMSoftwareManager::initDevice(

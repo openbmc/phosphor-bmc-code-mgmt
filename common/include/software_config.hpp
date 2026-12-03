@@ -1,5 +1,6 @@
 #pragma once
 
+#include "dbus_helper.hpp"
 #include "sdbusplus/async/context.hpp"
 
 #include <cstdint>
@@ -25,18 +26,33 @@ class SoftwareConfig
   public:
     SoftwareConfig(const sdbusplus::object_path& objPath, uint32_t vendorIANA,
                    const std::string& compatible, const std::string& configType,
-                   const std::string& name);
+                   const std::string& name, const std::string& baseInterface,
+                   InterfacesMap configInterfaces);
 
     // The dbus object path this configuration was fetched from
     const sdbusplus::object_path objectPath;
 
     // https://github.com/openbmc/entity-manager/blob/master/schemas/firmware.json
 
-    // 'Name' field from the EM config
+    // 'FirmwareName' field from the EM config, falling back to 'Name'
     const std::string configName;
 
-    // 'Type' field from the EM config
+    // 'FirmwareType' field from the EM config, falling back to 'Type'
     const std::string configType;
+
+    // The EM config interface (e.g., xyz.openbmc_project.Configuration.MP29612)
+    const std::string baseInterface;
+
+    template <typename T>
+    std::optional<T> getProperty(const std::string& key) const
+    {
+        auto it = configInterfaces.find(baseInterface);
+        if (it == configInterfaces.end())
+        {
+            return std::nullopt;
+        }
+        return getProp<T>(it->second, key);
+    }
 
     // @returns        the object path of the inventory item which
     //                 can be associated with this device.
@@ -44,6 +60,8 @@ class SoftwareConfig
         getInventoryItemObjectPath(sdbusplus::async::context& ctx);
 
   private:
+    InterfacesMap configInterfaces;
+
     // 'VendorIANA' field from the EM config
     const uint32_t vendorIANA; // e.g. "0x0000A015", 4 bytes as per PLDM spec
 

@@ -7,6 +7,7 @@
 #include <sdbusplus/async.hpp>
 #include <xyz/openbmc_project/ObjectMapper/client.hpp>
 
+#include <algorithm>
 #include <exception>
 #include <fstream>
 #include <optional>
@@ -21,17 +22,13 @@ const std::vector<std::string> emConfigTypes = {
 
 void EEPROMDeviceSoftwareManager::start()
 {
-    std::vector<std::string> configIntfs;
-    configIntfs.reserve(emConfigTypes.size());
-
-    std::transform(emConfigTypes.begin(), emConfigTypes.end(),
-                   std::back_inserter(configIntfs),
-                   [](const std::string& type) {
-                       return "xyz.openbmc_project.Configuration." + type;
-                   });
-
-    ctx.spawn(initDevices(configIntfs));
+    ctx.spawn(initDevices());
     ctx.run();
+}
+
+bool EEPROMDeviceSoftwareManager::isSupported(const std::string& configType)
+{
+    return std::ranges::contains(emConfigTypes, configType);
 }
 
 sdbusplus::async::task<bool> EEPROMDeviceSoftwareManager::initDevice(

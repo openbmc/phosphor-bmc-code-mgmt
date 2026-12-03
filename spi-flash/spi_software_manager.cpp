@@ -6,6 +6,7 @@
 #include <phosphor-logging/lg2.hpp>
 #include <sdbusplus/async.hpp>
 
+#include <algorithm>
 #include <exception>
 
 PHOSPHOR_LOG2_USING;
@@ -17,6 +18,12 @@ SPISoftwareManager::SPISoftwareManager(sdbusplus::async::context& ctx,
                                        bool isDryRun) :
     SoftwareManager(ctx, "SPIFlash"), dryRun(isDryRun)
 {}
+
+bool SPISoftwareManager::isSupported(const std::string& configType)
+{
+    return std::ranges::contains(SPIFactory::getConfigInterfaceNames(),
+                                 configType);
+}
 
 sdbusplus::async::task<bool> SPISoftwareManager::initDevice(
     const std::string& service, const sdbusplus::object_path& path,
@@ -113,16 +120,7 @@ sdbusplus::async::task<bool> SPISoftwareManager::initDevice(
 
 void SPISoftwareManager::start()
 {
-    std::vector<std::string> configIntfs;
-
-    auto configs = SPIFactory::instance().getConfigInterfaceNames();
-    configIntfs.reserve(configs.size());
-    for (const auto& config : configs)
-    {
-        configIntfs.push_back("xyz.openbmc_project.Configuration." + config);
-    }
-
-    ctx.spawn(initDevices(configIntfs));
+    ctx.spawn(initDevices());
     ctx.run();
 }
 

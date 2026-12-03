@@ -12,6 +12,7 @@
 
 #include <set>
 #include <string>
+#include <unordered_map>
 
 using namespace phosphor::software::config;
 using namespace phosphor::software::device;
@@ -29,10 +30,7 @@ class SoftwareManager
 
     // Fetches initial configuration from dbus and initializes devices.
     // This should be called once by a code updater at startup.
-    // @param configurationInterfaces    the dbus interfaces from which to fetch
-    // configuration
-    sdbusplus::async::task<> initDevices(
-        const std::vector<std::string>& configurationInterfaces);
+    sdbusplus::async::task<> initDevices();
 
     // Map of EM config object path to device.
     std::map<sdbusplus::object_path, std::unique_ptr<Device>> devices;
@@ -52,6 +50,13 @@ class SoftwareManager
         const std::string& service, const sdbusplus::object_path& path,
         SoftwareConfig& config) = 0;
 
+    virtual bool isSupported(const std::string& configType) = 0;
+
+    // @returns the configuration of an EM object which carries firmware info
+    //          for a device type this updater supports
+    std::optional<SoftwareConfig> getSupportedConfig(
+        const sdbusplus::object_path& objPath, InterfacesMap interfacesMap);
+
     std::string getBusName();
 
     sdbusplus::async::context& ctx;
@@ -59,19 +64,21 @@ class SoftwareManager
   private:
     sdbusplus::async::task<void> handleInterfaceAdded(
         const std::string& service, const sdbusplus::object_path& path,
-        const std::string& interface);
+        SoftwareConfig config);
 
     sdbusplus::async::task<void> handleInterfaceAddedGuarded(
         const std::string& service, const std::string& path,
-        const std::string& interface);
+        SoftwareConfig config);
 
     sdbusplus::async::task<void> handleInterfaceRemoved(
         const sdbusplus::object_path& path);
 
-    sdbusplus::async::task<void> interfaceAddedMatch(
-        std::vector<std::string> interfaces);
-    sdbusplus::async::task<void> interfaceRemovedMatch(
-        std::vector<std::string> interfaces);
+    sdbusplus::async::task<void> interfaceAddedMatch();
+    sdbusplus::async::task<void> interfaceRemovedMatch();
+
+    std::optional<SoftwareConfig> collectConfigInterface(
+        const sdbusplus::object_path& objPath, const std::string& interfaceName,
+        DbusPropertyMap props);
 
     // DBus matches for interfaces added and interfaces removed
     sdbusplus::async::match configIntfAddedMatch;
@@ -86,6 +93,8 @@ class SoftwareManager
     friend Device;
 
     std::set<sdbusplus::object_path> initializingPaths;
+
+    std::unordered_map<sdbusplus::object_path, InterfacesMap> pendingInterfaces;
 };
 
 }; // namespace phosphor::software::manager

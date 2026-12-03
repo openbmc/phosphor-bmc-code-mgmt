@@ -6,11 +6,18 @@
 #include <phosphor-logging/lg2.hpp>
 #include <sdbusplus/async.hpp>
 
+#include <algorithm>
 #include <exception>
 
 PHOSPHOR_LOG2_USING;
 
 using namespace phosphor::software::cpld;
+
+bool CPLDSoftwareManager::isSupported(const std::string& configType)
+{
+    return std::ranges::contains(CPLDFactory::instance().getConfigs(),
+                                 configType);
+}
 
 sdbusplus::async::task<bool> CPLDSoftwareManager::initDevice(
     const std::string& service, const sdbusplus::object_path& path,
@@ -111,15 +118,7 @@ sdbusplus::async::task<bool> CPLDSoftwareManager::initDevice(
 
 void CPLDSoftwareManager::start()
 {
-    std::vector<std::string> configIntfs;
-    auto configs = CPLDFactory::instance().getConfigs();
-    configIntfs.reserve(configs.size());
-    for (const auto& config : configs)
-    {
-        configIntfs.push_back("xyz.openbmc_project.Configuration." + config);
-    }
-
-    ctx.spawn(initDevices(configIntfs));
+    ctx.spawn(initDevices());
     ctx.run();
 }
 
